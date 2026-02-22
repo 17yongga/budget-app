@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinSync - Couples Finance Made Simple</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-bg: #0a0a1a;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent-start: #6366f1;
+            --accent-end: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --glass-bg: rgba(255, 255, 255, 0.02);
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Layout */
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .app-header h1 {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .tab-nav {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        .app-content {
+            flex: 1;
+            padding: 0 20px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .month-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .month-nav button {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .month-nav button:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .current-month {
+            font-size: 24px;
+            font-weight: 600;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-start);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        /* Quick Add Form */
+        .quick-add {
+            margin-bottom: 32px;
+        }
+
+        .natural-input {
+            font-size: 18px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+        }
+
+        .quick-add-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        /* Expense List */
+        .expense-list {
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+        }
+
+        .expense-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .expense-item:last-child {
+            border-bottom: none;
+        }
+
+        .expense-details {
+            flex: 1;
+        }
+
+        .expense-amount {
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .expense-meta {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .expense-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        /* AI Insights */
+        .insights-panel {
+            margin-bottom: 32px;
+        }
+
+        .insight-item {
+            padding: 16px;
+            margin-bottom: 12px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-start);
+        }
+
+        .insight-item.warning {
+            border-left-color: var(--warning);
+        }
+
+        .insight-item.danger {
+            border-left-color: var(--danger);
+        }
+
+        .health-score {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .health-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .health-circle.excellent {
+            background: conic-gradient(var(--success) 0deg, var(--success) calc(var(--score) * 3.6deg), var(--glass-bg) calc(var(--score) * 3.6deg));
+        }
+
+        .health-circle.good {
+            background: conic-gradient(var(--warning) 0deg, var(--warning) calc(var(--score) * 3.6deg), var(--glass-bg) calc(var(--score) * 3.6deg));
+        }
+
+        .health-circle.poor {
+            background: conic-gradient(var(--danger) 0deg, var(--danger) calc(var(--score) * 3.6deg), var(--glass-bg) calc(var(--score) * 3.6deg));
+        }
+
+        /* Settlement */
+        .settlement-card {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .settlement-amount {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .settlement-amount.positive {
+            color: var(--success);
+        }
+
+        .settlement-amount.negative {
+            color: var(--danger);
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        /* Progress Bars */
+        .progress-bar {
+            background: var(--glass-bg);
+            border-radius: 8px;
+            height: 8px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 8px;
+            transition: width 0.3s ease;
+            background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+        }
+
+        .progress-fill.warning {
+            background: var(--warning);
+        }
+
+        .progress-fill.danger {
+            background: var(--danger);
+        }
+
+        /* Budget Items */
+        .budget-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .budget-item:last-child {
+            border-bottom: none;
+        }
+
+        .budget-info {
+            flex: 1;
+        }
+
+        .budget-category {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .budget-spent {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .budget-amount {
+            font-weight: 600;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        /* Mobile Navigation */
+        .tab-text {
+            margin-left: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-header h1 {
+                font-size: 24px;
+            }
+            
+            .tab-nav {
+                padding: 16px;
+                gap: 8px;
+            }
+            
+            .tab-btn {
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+            
+            .tab-text {
+                display: none;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .expense-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+            
+            .expense-actions {
+                justify-content: center;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--glass-border);
+            border-radius: 50%;
+            border-top-color: var(--accent-start);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--glass-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Login/Register System */
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 26, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            backdrop-filter: blur(40px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            transform: translateY(20px);
+            animation: slideUp 0.5s ease forwards 0.2s;
+        }
+
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            font-size: 16px;
+        }
+
+        .auth-toggle {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .auth-toggle button {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .auth-toggle button.active {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            color: white;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .auth-input {
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: var(--accent-start);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .auth-btn {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .auth-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .partner-inputs {
+            display: none;
+        }
+
+        .partner-inputs.show {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Onboarding System */
+        .onboarding-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 26, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .onboarding-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 48px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            backdrop-filter: blur(40px);
+            position: relative;
+        }
+
+        .onboarding-progress {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.active {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+        }
+
+        .onboarding-step {
+            display: none;
+        }
+
+        .onboarding-step.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .onboarding-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .onboarding-text {
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .onboarding-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .skip-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-secondary);
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .skip-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            backdrop-filter: blur(20px);
+            z-index: 2000;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: rgba(239, 68, 68, 0.9);
+        }
+
+        .toast.warning {
+            background: rgba(245, 158, 11, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Register Overlay -->
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-card">
+            <h1 class="auth-header">FinSync</h1>
+            <p class="auth-subtitle">Couples Finance Made Simple</p>
+            
+            <div class="auth-toggle">
+                <button type="button" class="active" id="loginToggle">Login</button>
+                <button type="button" id="registerToggle">Register</button>
+            </div>
+
+            <form class="auth-form" id="authForm">
+                <input type="email" class="auth-input" id="authEmail" placeholder="Email" required>
+                <input type="password" class="auth-input" id="authPassword" placeholder="Password" required>
+                
+                <div class="partner-inputs" id="partnerInputs">
+                    <input type="text" class="auth-input" id="partner1Input" placeholder="Your Name" required>
+                    <input type="text" class="auth-input" id="partner2Input" placeholder="Partner's Name" required>
+                </div>
+                
+                <button type="submit" class="auth-btn" id="authSubmit">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Onboarding Overlay -->
+    <div class="onboarding-overlay" id="onboardingOverlay" style="display: none;">
+        <div class="onboarding-card">
+            <div class="onboarding-progress">
+                <div class="progress-dot active" data-step="1"></div>
+                <div class="progress-dot" data-step="2"></div>
+                <div class="progress-dot" data-step="3"></div>
+                <div class="progress-dot" data-step="4"></div>
+            </div>
+
+            <!-- Step 1: Welcome -->
+            <div class="onboarding-step active" data-step="1">
+                <h2 class="onboarding-title">Welcome to FinSync! 🎉</h2>
+                <p class="onboarding-text">Your new favorite way to manage finances as a couple. Track expenses, set budgets, and stay balanced together.</p>
+                <div class="onboarding-actions">
+                    <button class="skip-btn" onclick="skipOnboarding()">Skip</button>
+                    <button class="auth-btn" onclick="nextOnboardingStep()">Get Started</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Budget -->
+            <div class="onboarding-step" data-step="2">
+                <h2 class="onboarding-title">Set Your Budget 💰</h2>
+                <p class="onboarding-text">How much do you plan to spend together this month?</p>
+                <input type="number" class="auth-input" id="onboardingBudget" placeholder="Monthly Budget (e.g., 2000)" style="margin-bottom: 24px;">
+                <div class="onboarding-actions">
+                    <button class="skip-btn" onclick="prevOnboardingStep()">Back</button>
+                    <button class="auth-btn" onclick="nextOnboardingStep()">Continue</button>
+                </div>
+            </div>
+
+            <!-- Step 3: First Expense -->
+            <div class="onboarding-step" data-step="3">
+                <h2 class="onboarding-title">Add Your First Expense 📝</h2>
+                <p class="onboarding-text">Try our natural language input! Just describe your expense.</p>
+                <input type="text" class="auth-input" id="onboardingExpense" placeholder="Try: 'lunch at chipotle $18' or 'groceries $45 split'" style="margin-bottom: 24px;">
+                <div class="onboarding-actions">
+                    <button class="skip-btn" onclick="prevOnboardingStep()">Back</button>
+                    <button class="auth-btn" onclick="nextOnboardingStep()">Add Expense</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Complete -->
+            <div class="onboarding-step" data-step="4">
+                <h2 class="onboarding-title">You're All Set! 🚀</h2>
+                <p class="onboarding-text">Welcome to FinSync! Your budget is set and you're ready to track expenses together. Happy budgeting!</p>
+                <div class="onboarding-actions">
+                    <button class="auth-btn" onclick="completeOnboarding()">Start Using FinSync</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container" id="appContainer" style="display: none;">
+        <header class="app-header">
+            <h1>FinSync</h1>
+        </header>
+
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="dashboard">📊<span class="tab-text"> Dashboard</span></button>
+            <button class="tab-btn" data-tab="add-expense">➕<span class="tab-text"> Add Expense</span></button>
+            <button class="tab-btn" data-tab="transactions">💳<span class="tab-text"> Transactions</span></button>
+            <button class="tab-btn" data-tab="budget">💰<span class="tab-text"> Budget</span></button>
+            <button class="tab-btn" data-tab="analytics">📈<span class="tab-text"> Analytics</span></button>
+            <button class="tab-btn" data-tab="settlement">🤝<span class="tab-text"> Settlement</span></button>
+            <button class="tab-btn" data-tab="settings">⚙️<span class="tab-text"> Settings</span></button>
+        </nav>
+
+        <main class="app-content">
+            <!-- Dashboard Tab -->
+            <div class="tab-content active" id="dashboard">
+                <div class="month-nav">
+                    <button id="prevMonth">‹</button>
+                    <div class="current-month" id="currentMonth">February 2026</div>
+                    <button id="nextMonth">›</button>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="glass-card stat-card">
+                        <div class="stat-value" id="totalSpent">$0</div>
+                        <div class="stat-label">Total Spent</div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-value" id="budgetRemaining">$0</div>
+                        <div class="stat-label">Budget Remaining</div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-value" id="partnerBalance">$0</div>
+                        <div class="stat-label">Balance</div>
+                    </div>
+                </div>
+
+                <div class="glass-card insights-panel">
+                    <h3 style="margin-bottom: 20px;">🤖 AI Insights</h3>
+                    <div class="health-score">
+                        <div class="health-circle excellent" id="healthCircle" style="--score: 85">
+                            <span id="healthScore">85</span>
+                        </div>
+                        <div class="stat-label">Budget Health Score</div>
+                    </div>
+                    <div id="aiInsights"></div>
+                </div>
+
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 20px;">📈 Top Categories</h3>
+                    <div id="topCategories"></div>
+                </div>
+            </div>
+
+            <!-- Add Expense Tab -->
+            <div class="tab-content" id="add-expense">
+                <div class="glass-card quick-add">
+                    <h3 style="margin-bottom: 20px;">💬 Quick Add</h3>
+                    <input type="text" class="form-input natural-input" id="naturalInput" 
+                           placeholder="Try: 'lunch at chipotle $18 gary' or 'groceries $45 split'">
+                    <button class="btn" onclick="parseNaturalInput()">Parse & Add</button>
+                </div>
+
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 20px;">📝 Manual Entry</h3>
+                    <form id="expenseForm">
+                        <div class="quick-add-grid">
+                            <div class="form-group">
+                                <label class="form-label">Amount</label>
+                                <input type="number" class="form-input" id="amount" placeholder="0.00" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Category</label>
+                                <select class="form-select" id="category" required>
+                                    <option value="">Select category</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Who Paid</label>
+                                <select class="form-select" id="whoPaid" required>
+                                    <option value="partner1">Partner 1</option>
+                                    <option value="partner2">Partner 2</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Split Type</label>
+                                <select class="form-select" id="splitType" required>
+                                    <option value="50/50">50/50</option>
+                                    <option value="custom">Custom %</option>
+                                    <option value="single">One Person</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group" id="customSplitGroup" style="display: none;">
+                            <label class="form-label">Partner 1 Percentage</label>
+                            <input type="number" class="form-input" id="customSplit" min="0" max="100" value="50">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-input" id="expenseDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Notes</label>
+                            <input type="text" class="form-input" id="notes" placeholder="Optional notes">
+                        </div>
+
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" id="isRecurring">
+                                <span>Recurring expense</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn">💾 Add Expense</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Transactions Tab -->
+            <div class="tab-content" id="transactions">
+                <div class="filters">
+                    <input type="text" class="form-input filter-input" id="searchFilter" placeholder="🔍 Search transactions...">
+                    <select class="form-select" id="categoryFilter">
+                        <option value="">All Categories</option>
+                    </select>
+                    <select class="form-select" id="personFilter">
+                        <option value="">All People</option>
+                        <option value="partner1">Partner 1</option>
+                        <option value="partner2">Partner 2</option>
+                    </select>
+                    <select class="form-select" id="monthFilter">
+                        <option value="">All Months</option>
+                    </select>
+                </div>
+
+                <div class="glass-card">
+                    <div id="expensesList"></div>
+                </div>
+            </div>
+
+            <!-- Budget Tab -->
+            <div class="tab-content" id="budget">
+                <div class="glass-card" style="margin-bottom: 24px;">
+                    <h3 style="margin-bottom: 20px;">💰 Monthly Budget</h3>
+                    <div class="form-group">
+                        <label class="form-label">Total Monthly Budget</label>
+                        <input type="number" class="form-input" id="totalBudget" placeholder="Enter total budget" step="0.01">
+                        <button class="btn" onclick="saveBudget()" style="margin-top: 12px;">Save Budget</button>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 20px;">📊 Category Budgets</h3>
+                    <div id="budgetCategories"></div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div class="tab-content" id="analytics">
+                <div class="chart-grid">
+                    <div class="glass-card">
+                        <h3 style="margin-bottom: 20px;">🥧 Spending by Category</h3>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="margin-bottom: 20px;">👥 Partner Split</h3>
+                        <div class="chart-container">
+                            <canvas id="partnerChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-grid">
+                    <div class="glass-card">
+                        <h3 style="margin-bottom: 20px;">📈 Monthly Comparison</h3>
+                        <div class="chart-container">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="margin-bottom: 20px;">📅 Daily Spending</h3>
+                        <div class="chart-container">
+                            <canvas id="dailyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settlement Tab -->
+            <div class="tab-content" id="settlement">
+                <div class="glass-card settlement-card">
+                    <h3 style="margin-bottom: 20px;">🤝 Settlement Summary</h3>
+                    <div class="settlement-amount" id="settlementAmount">$0.00</div>
+                    <div class="stat-label" id="settlementLabel">No settlement needed</div>
+                    <button class="btn" onclick="settleUp()" style="margin-top: 20px;" id="settleButton">✅ Mark as Settled</button>
+                </div>
+
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 20px;">📊 Payment Breakdown</h3>
+                    <div id="paymentBreakdown"></div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div class="tab-content" id="settings">
+                <div class="glass-card" style="margin-bottom: 24px;">
+                    <h3 style="margin-bottom: 20px;">🔐 Account</h3>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+                        <span style="color: var(--text-secondary);">Logged in as: <strong id="currentUserEmail"></strong></span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()" style="margin-bottom: 20px;">🚪 Logout</button>
+                </div>
+
+                <div class="glass-card" style="margin-bottom: 24px;">
+                    <h3 style="margin-bottom: 20px;">👥 Partner Names</h3>
+                    <div class="form-group">
+                        <label class="form-label">Partner 1 Name</label>
+                        <input type="text" class="form-input" id="partner1Name" placeholder="Enter name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Partner 2 Name</label>
+                        <input type="text" class="form-input" id="partner2Name" placeholder="Enter name">
+                    </div>
+                    <button class="btn" onclick="savePartnerNames()">💾 Save Names</button>
+                </div>
+
+                <div class="glass-card" style="margin-bottom: 24px;">
+                    <h3 style="margin-bottom: 20px;">📂 Data Management</h3>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button class="btn btn-secondary" onclick="exportData()">📤 Export Data</button>
+                        <button class="btn btn-secondary" onclick="importData()">📥 Import Data</button>
+                        <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+                    </div>
+                    <input type="file" id="importFile" accept=".json" style="display: none;" onchange="handleImport(event)">
+                </div>
+
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 20px;">🏷️ Custom Categories</h3>
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="newCategory" placeholder="Enter new category name">
+                        <button class="btn" onclick="addCustomCategory()" style="margin-top: 12px;">➕ Add Category</button>
+                    </div>
+                    <div id="customCategoriesList" style="margin-top: 20px;"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Authentication State
+        let currentUser = null;
+        let isFirstRegister = false;
+
+        // App State
+        let appState = {
+            currentMonth: new Date(),
+            expenses: [],
+            budgets: {},
+            partners: {
+                partner1: 'Partner 1',
+                partner2: 'Partner 2'
+            },
+            categories: [
+                'Food/Dining', 'Groceries', 'Rent/Housing', 'Utilities', 
+                'Transport', 'Entertainment', 'Subscriptions', 'Health', 
+                'Shopping', 'Travel', 'Gifts', 'Other'
+            ]
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSession();
+        });
+
+        // Authentication Functions
+        async function hashPassword(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password);
+            const hash = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function checkSession() {
+            const session = localStorage.getItem('finSyncSession');
+            if (session) {
+                currentUser = session;
+                showApp();
+            } else {
+                showAuth();
+            }
+        }
+
+        function showAuth() {
+            document.getElementById('authOverlay').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+            setupAuthListeners();
+        }
+
+        function showApp() {
+            document.getElementById('authOverlay').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'flex';
+            document.getElementById('currentUserEmail').textContent = currentUser;
+            loadData();
+            initializeApp();
+            updateDisplay();
+        }
+
+        function setupAuthListeners() {
+            const loginToggle = document.getElementById('loginToggle');
+            const registerToggle = document.getElementById('registerToggle');
+            const authForm = document.getElementById('authForm');
+            const partnerInputs = document.getElementById('partnerInputs');
+            const authSubmit = document.getElementById('authSubmit');
+
+            loginToggle.addEventListener('click', () => {
+                loginToggle.classList.add('active');
+                registerToggle.classList.remove('active');
+                partnerInputs.classList.remove('show');
+                authSubmit.textContent = 'Login';
+            });
+
+            registerToggle.addEventListener('click', () => {
+                registerToggle.classList.add('active');
+                loginToggle.classList.remove('active');
+                partnerInputs.classList.add('show');
+                authSubmit.textContent = 'Register';
+            });
+
+            authForm.addEventListener('submit', handleAuth);
+        }
+
+        async function handleAuth(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+            const isRegister = document.getElementById('registerToggle').classList.contains('active');
+
+            if (isRegister) {
+                const partner1Name = document.getElementById('partner1Input').value;
+                const partner2Name = document.getElementById('partner2Input').value;
+                
+                if (!partner1Name || !partner2Name) {
+                    showToast('Please enter both partner names', 'error');
+                    return;
+                }
+                
+                await registerUser(email, password, partner1Name, partner2Name);
+            } else {
+                await loginUser(email, password);
+            }
+        }
+
+        async function registerUser(email, password, partner1Name, partner2Name) {
+            try {
+                const users = JSON.parse(localStorage.getItem('finSyncUsers') || '[]');
+                
+                if (users.some(user => user.email === email)) {
+                    showToast('Email already registered', 'error');
+                    return;
+                }
+
+                const passwordHash = await hashPassword(password);
+                const newUser = {
+                    email,
+                    passwordHash,
+                    partner1Name,
+                    partner2Name,
+                    createdAt: new Date().toISOString()
+                };
+
+                users.push(newUser);
+                localStorage.setItem('finSyncUsers', JSON.stringify(users));
+                localStorage.setItem('finSyncSession', email);
+                
+                // Initialize user data
+                appState.partners = {
+                    partner1: partner1Name,
+                    partner2: partner2Name
+                };
+                
+                currentUser = email;
+                isFirstRegister = true;
+                saveData();
+                showApp();
+                
+                // Show onboarding for new users
+                setTimeout(() => showOnboarding(), 500);
+                
+                showToast('Account created successfully!', 'success');
+            } catch (error) {
+                showToast('Registration failed', 'error');
+            }
+        }
+
+        async function loginUser(email, password) {
+            try {
+                const users = JSON.parse(localStorage.getItem('finSyncUsers') || '[]');
+                const user = users.find(u => u.email === email);
+                
+                if (!user) {
+                    showToast('User not found', 'error');
+                    return;
+                }
+
+                const passwordHash = await hashPassword(password);
+                if (user.passwordHash !== passwordHash) {
+                    showToast('Invalid password', 'error');
+                    return;
+                }
+
+                localStorage.setItem('finSyncSession', email);
+                currentUser = email;
+                showApp();
+                showToast('Welcome back!', 'success');
+            } catch (error) {
+                showToast('Login failed', 'error');
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('finSyncSession');
+                currentUser = null;
+                location.reload();
+            }
+        }
+
+        // Onboarding Functions
+        let currentOnboardingStep = 1;
+
+        function showOnboarding() {
+            const isOnboarded = localStorage.getItem(`finSyncOnboarded_${currentUser}`);
+            if (!isOnboarded) {
+                document.getElementById('onboardingOverlay').style.display = 'flex';
+            }
+        }
+
+        function nextOnboardingStep() {
+            const currentStepEl = document.querySelector(`.onboarding-step[data-step="${currentOnboardingStep}"]`);
+            const nextStep = currentOnboardingStep + 1;
+
+            // Handle step-specific actions
+            if (currentOnboardingStep === 2) {
+                const budget = parseFloat(document.getElementById('onboardingBudget').value);
+                if (budget && budget > 0) {
+                    appState.budgets.total = budget;
+                    saveData();
+                }
+            } else if (currentOnboardingStep === 3) {
+                const expense = document.getElementById('onboardingExpense').value;
+                if (expense) {
+                    // Use the existing natural language parser
+                    document.getElementById('naturalInput').value = expense;
+                    parseNaturalInput();
+                    if (document.getElementById('amount').value) {
+                        // Auto-submit the parsed expense
+                        const form = document.getElementById('expenseForm');
+                        if (form.checkValidity()) {
+                            handleExpenseSubmit({ preventDefault: () => {} });
+                        }
+                    }
+                }
+            }
+
+            if (nextStep <= 4) {
+                currentStepEl.classList.remove('active');
+                document.querySelector(`.onboarding-step[data-step="${nextStep}"]`).classList.add('active');
+                document.querySelector(`.progress-dot[data-step="${currentOnboardingStep}"]`).classList.remove('active');
+                document.querySelector(`.progress-dot[data-step="${nextStep}"]`).classList.add('active');
+                currentOnboardingStep = nextStep;
+            }
+        }
+
+        function prevOnboardingStep() {
+            const currentStepEl = document.querySelector(`.onboarding-step[data-step="${currentOnboardingStep}"]`);
+            const prevStep = currentOnboardingStep - 1;
+
+            if (prevStep >= 1) {
+                currentStepEl.classList.remove('active');
+                document.querySelector(`.onboarding-step[data-step="${prevStep}"]`).classList.add('active');
+                document.querySelector(`.progress-dot[data-step="${currentOnboardingStep}"]`).classList.remove('active');
+                document.querySelector(`.progress-dot[data-step="${prevStep}"]`).classList.add('active');
+                currentOnboardingStep = prevStep;
+            }
+        }
+
+        function skipOnboarding() {
+            completeOnboarding();
+        }
+
+        function completeOnboarding() {
+            localStorage.setItem(`finSyncOnboarded_${currentUser}`, 'true');
+            document.getElementById('onboardingOverlay').style.display = 'none';
+            updateDisplay();
+            showToast('Welcome to FinSync! 🎉', 'success');
+        }
+
+        // Toast Notifications
+        function showToast(message, type = 'success') {
+            // Remove existing toast
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Data Management
+        function saveData() {
+            if (!currentUser) return;
+            
+            localStorage.setItem(`finSyncData_${currentUser}`, JSON.stringify({
+                expenses: appState.expenses,
+                budgets: appState.budgets,
+                partners: appState.partners,
+                categories: appState.categories
+            }));
+        }
+
+        function loadData() {
+            if (!currentUser) return;
+            
+            const saved = localStorage.getItem(`finSyncData_${currentUser}`);
+            if (saved) {
+                const data = JSON.parse(saved);
+                appState.expenses = data.expenses || [];
+                appState.budgets = data.budgets || {};
+                appState.partners = data.partners || appState.partners;
+                appState.categories = data.categories || appState.categories;
+            } else {
+                // Load partner names from registration if first time
+                const users = JSON.parse(localStorage.getItem('finSyncUsers') || '[]');
+                const user = users.find(u => u.email === currentUser);
+                if (user) {
+                    appState.partners = {
+                        partner1: user.partner1Name,
+                        partner2: user.partner2Name
+                    };
+                }
+            }
+        }
+
+        function initializeApp() {
+            // Set current date
+            document.getElementById('expenseDate').value = new Date().toISOString().split('T')[0];
+            
+            // Initialize tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => switchTab(e.target.dataset.tab));
+            });
+
+            // Initialize month navigation
+            document.getElementById('prevMonth').addEventListener('click', () => changeMonth(-1));
+            document.getElementById('nextMonth').addEventListener('click', () => changeMonth(1));
+
+            // Initialize form
+            document.getElementById('expenseForm').addEventListener('submit', handleExpenseSubmit);
+            document.getElementById('splitType').addEventListener('change', handleSplitTypeChange);
+
+            // Initialize filters
+            document.getElementById('searchFilter').addEventListener('input', filterTransactions);
+            document.getElementById('categoryFilter').addEventListener('change', filterTransactions);
+            document.getElementById('personFilter').addEventListener('change', filterTransactions);
+            document.getElementById('monthFilter').addEventListener('change', filterTransactions);
+
+            // Load partner names
+            document.getElementById('partner1Name').value = appState.partners.partner1;
+            document.getElementById('partner2Name').value = appState.partners.partner2;
+
+            populateSelectors();
+            renderRecurringExpenses();
+        }
+
+        // Tab Management
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+
+            // Update content when switching tabs
+            if (tabId === 'analytics') renderCharts();
+            if (tabId === 'transactions') renderTransactions();
+            if (tabId === 'budget') renderBudget();
+            if (tabId === 'settlement') renderSettlement();
+            if (tabId === 'settings') renderCustomCategories();
+        }
+
+        // Month Navigation
+        function changeMonth(direction) {
+            appState.currentMonth = new Date(appState.currentMonth);
+            appState.currentMonth.setMonth(appState.currentMonth.getMonth() + direction);
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            updateCurrentMonth();
+            updateDashboard();
+            generateAIInsights();
+            populateSelectors();
+        }
+
+        function updateCurrentMonth() {
+            const monthYear = appState.currentMonth.toLocaleDateString('en-US', { 
+                month: 'long', 
+                year: 'numeric' 
+            });
+            document.getElementById('currentMonth').textContent = monthYear;
+        }
+
+        // Expense Management
+        function handleExpenseSubmit(e) {
+            e.preventDefault();
+            
+            const amount = parseFloat(document.getElementById('amount').value);
+            const category = document.getElementById('category').value;
+            const whoPaid = document.getElementById('whoPaid').value;
+            const splitType = document.getElementById('splitType').value;
+            const date = document.getElementById('expenseDate').value;
+            const notes = document.getElementById('notes').value;
+            const isRecurring = document.getElementById('isRecurring').checked;
+            const customSplit = document.getElementById('customSplit').value;
+
+            const expense = {
+                id: Date.now(),
+                amount,
+                category,
+                whoPaid,
+                splitType,
+                customSplit: splitType === 'custom' ? parseFloat(customSplit) : null,
+                date,
+                notes,
+                isRecurring,
+                timestamp: new Date()
+            };
+
+            addExpense(expense);
+            document.getElementById('expenseForm').reset();
+            document.getElementById('expenseDate').value = new Date().toISOString().split('T')[0];
+            updateDisplay();
+            showToast('Expense added successfully! 💰', 'success');
+        }
+
+        function addExpense(expense) {
+            appState.expenses.push(expense);
+            saveData();
+        }
+
+        function deleteExpense(id) {
+            if (confirm('Delete this expense?')) {
+                appState.expenses = appState.expenses.filter(e => e.id !== id);
+                saveData();
+                updateDisplay();
+                renderTransactions();
+            }
+        }
+
+        function handleSplitTypeChange() {
+            const splitType = document.getElementById('splitType').value;
+            const customGroup = document.getElementById('customSplitGroup');
+            customGroup.style.display = splitType === 'custom' ? 'block' : 'none';
+        }
+
+        // Natural Language Processing
+        function parseNaturalInput() {
+            const input = document.getElementById('naturalInput').value.toLowerCase();
+            if (!input.trim()) {
+                showToast('Please enter an expense description', 'error');
+                return;
+            }
+
+            // Extract amount
+            const amountMatch = input.match(/\$?(\d+(?:\.\d{2})?)/);
+            if (amountMatch) {
+                document.getElementById('amount').value = amountMatch[1];
+            }
+
+            // Enhanced category keywords
+            const categoryMap = {
+                'groceries': 'Groceries',
+                'grocery': 'Groceries', 
+                'supermarket': 'Groceries',
+                'costco': 'Groceries',
+                'walmart': 'Groceries',
+                'food': 'Food/Dining',
+                'lunch': 'Food/Dining',
+                'dinner': 'Food/Dining',
+                'breakfast': 'Food/Dining',
+                'restaurant': 'Food/Dining',
+                'chipotle': 'Food/Dining',
+                'mcdonalds': 'Food/Dining',
+                'starbucks': 'Food/Dining',
+                'coffee': 'Food/Dining',
+                'pizza': 'Food/Dining',
+                'gas': 'Transport',
+                'fuel': 'Transport',
+                'uber': 'Transport',
+                'lyft': 'Transport',
+                'taxi': 'Transport',
+                'bus': 'Transport',
+                'train': 'Transport',
+                'parking': 'Transport',
+                'rent': 'Rent/Housing',
+                'mortgage': 'Rent/Housing',
+                'utilities': 'Utilities',
+                'electricity': 'Utilities',
+                'water': 'Utilities',
+                'internet': 'Utilities',
+                'phone': 'Utilities',
+                'movie': 'Entertainment',
+                'cinema': 'Entertainment',
+                'concert': 'Entertainment',
+                'game': 'Entertainment',
+                'netflix': 'Subscriptions',
+                'spotify': 'Subscriptions',
+                'amazon': 'Subscriptions',
+                'gym': 'Health',
+                'doctor': 'Health',
+                'pharmacy': 'Health',
+                'medicine': 'Health',
+                'clothes': 'Shopping',
+                'shopping': 'Shopping',
+                'amazon': 'Shopping',
+                'gift': 'Gifts',
+                'present': 'Gifts'
+            };
+
+            // Find best category match
+            let foundCategory = null;
+            for (const [keyword, category] of Object.entries(categoryMap)) {
+                if (input.includes(keyword)) {
+                    foundCategory = category;
+                    break;
+                }
+            }
+            
+            if (foundCategory) {
+                document.getElementById('category').value = foundCategory;
+            } else {
+                document.getElementById('category').value = 'Other';
+            }
+
+            // Extract who paid
+            const partner1Name = appState.partners.partner1.toLowerCase();
+            const partner2Name = appState.partners.partner2.toLowerCase();
+            
+            if (input.includes(partner1Name) || input.includes('gary') || input.includes('me') || input.includes('i ')) {
+                document.getElementById('whoPaid').value = 'partner1';
+            } else if (input.includes(partner2Name)) {
+                document.getElementById('whoPaid').value = 'partner2';
+            } else {
+                // Default to partner 1 if not specified
+                document.getElementById('whoPaid').value = 'partner1';
+            }
+
+            // Extract split type
+            if (input.includes('split') || input.includes('shared') || input.includes('together')) {
+                document.getElementById('splitType').value = '50/50';
+            } else {
+                document.getElementById('splitType').value = '50/50'; // Default to split
+            }
+
+            // Set current date
+            document.getElementById('expenseDate').value = new Date().toISOString().split('T')[0];
+
+            // Extract notes from original input
+            const words = document.getElementById('naturalInput').value.split(' ');
+            const notes = words.filter(word => 
+                !word.match(/\$?\d+/) && 
+                !word.toLowerCase().includes(partner1Name) && 
+                !word.toLowerCase().includes(partner2Name) &&
+                !['split', 'shared', 'gary', 'me', 'i'].includes(word.toLowerCase())
+            ).join(' ');
+            
+            if (notes.trim()) {
+                document.getElementById('notes').value = notes.trim();
+            }
+
+            // Auto-submit if we have required fields
+            const amount = document.getElementById('amount').value;
+            const category = document.getElementById('category').value;
+            
+            if (amount && category) {
+                // Simulate form submission
+                setTimeout(() => {
+                    const form = document.getElementById('expenseForm');
+                    if (form.checkValidity()) {
+                        handleExpenseSubmit({ preventDefault: () => {} });
+                        showToast('Expense added successfully! 🎉', 'success');
+                        
+                        // Clear the natural input
+                        document.getElementById('naturalInput').value = '';
+                    } else {
+                        showToast('Please fill in any missing required fields', 'warning');
+                    }
+                }, 100);
+            } else {
+                showToast('Parsed! Please fill in any missing fields and submit', 'success');
+            }
+        }
+
+        // Dashboard Updates
+        function updateDashboard() {
+            const monthExpenses = getCurrentMonthExpenses();
+            const totalSpent = monthExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const totalBudget = appState.budgets.total || 0;
+            const budgetRemaining = totalBudget - totalSpent;
+            const balance = calculatePartnerBalance();
+
+            document.getElementById('totalSpent').textContent = `$${totalSpent.toFixed(2)}`;
+            document.getElementById('budgetRemaining').textContent = `$${budgetRemaining.toFixed(2)}`;
+            document.getElementById('partnerBalance').textContent = balance.amount;
+
+            renderTopCategories();
+        }
+
+        function getCurrentMonthExpenses() {
+            const currentMonth = appState.currentMonth.getMonth();
+            const currentYear = appState.currentMonth.getFullYear();
+            
+            return appState.expenses.filter(expense => {
+                const expenseDate = new Date(expense.date);
+                return expenseDate.getMonth() === currentMonth && 
+                       expenseDate.getFullYear() === currentYear;
+            });
+        }
+
+        function calculatePartnerBalance() {
+            const expenses = getCurrentMonthExpenses();
+            let partner1Total = 0;
+            let partner2Total = 0;
+            let partner1Paid = 0;
+            let partner2Paid = 0;
+
+            expenses.forEach(expense => {
+                // Track who paid
+                if (expense.whoPaid === 'partner1') {
+                    partner1Paid += expense.amount;
+                } else {
+                    partner2Paid += expense.amount;
+                }
+
+                // Track who owes what based on split
+                if (expense.splitType === '50/50') {
+                    const half = expense.amount / 2;
+                    partner1Total += half;
+                    partner2Total += half;
+                } else if (expense.splitType === 'custom' && expense.customSplit) {
+                    partner1Total += (expense.amount * expense.customSplit / 100);
+                    partner2Total += (expense.amount * (100 - expense.customSplit) / 100);
+                } else if (expense.splitType === 'single') {
+                    if (expense.whoPaid === 'partner1') {
+                        partner1Total += expense.amount;
+                    } else {
+                        partner2Total += expense.amount;
+                    }
+                }
+            });
+
+            const balance = partner1Paid - partner1Total - (partner2Paid - partner2Total);
+            const owesWho = balance > 0 ? 
+                `${appState.partners.partner2} owes ${appState.partners.partner1}` : 
+                `${appState.partners.partner1} owes ${appState.partners.partner2}`;
+
+            return {
+                amount: `$${Math.abs(balance).toFixed(2)}`,
+                label: Math.abs(balance) < 0.01 ? 'Balanced' : owesWho,
+                rawBalance: balance
+            };
+        }
+
+        function renderTopCategories() {
+            const expenses = getCurrentMonthExpenses();
+            const categoryTotals = {};
+
+            expenses.forEach(expense => {
+                categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
+            });
+
+            const sorted = Object.entries(categoryTotals)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 5);
+
+            const container = document.getElementById('topCategories');
+            if (sorted.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><h3>No expenses yet</h3><p>Add some expenses to see your top categories</p></div>';
+                return;
+            }
+
+            container.innerHTML = sorted.map(([category, amount]) => `
+                <div class="budget-item">
+                    <div class="budget-info">
+                        <div class="budget-category">${category}</div>
+                    </div>
+                    <div class="budget-amount">$${amount.toFixed(2)}</div>
+                </div>
+            `).join('');
+        }
+
+        // AI Insights
+        function generateAIInsights() {
+            const insights = [];
+            const currentExpenses = getCurrentMonthExpenses();
+            const totalSpent = currentExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const totalBudget = appState.budgets.total || 0;
+            
+            // Previous month comparison
+            const prevMonth = new Date(appState.currentMonth);
+            prevMonth.setMonth(prevMonth.getMonth() - 1);
+            const prevMonthExpenses = appState.expenses.filter(expense => {
+                const expenseDate = new Date(expense.date);
+                return expenseDate.getMonth() === prevMonth.getMonth() && 
+                       expenseDate.getFullYear() === prevMonth.getFullYear();
+            });
+            const prevMonthTotal = prevMonthExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+
+            if (prevMonthTotal > 0) {
+                const change = ((totalSpent - prevMonthTotal) / prevMonthTotal * 100);
+                if (Math.abs(change) > 10) {
+                    insights.push({
+                        text: `You spent ${Math.abs(change).toFixed(0)}% ${change > 0 ? 'more' : 'less'} this month vs last month`,
+                        type: change > 0 ? 'warning' : 'success'
+                    });
+                }
+            }
+
+            // Partner balance insights
+            const balance = calculatePartnerBalance();
+            if (Math.abs(balance.rawBalance) > 100) {
+                insights.push({
+                    text: `${balance.rawBalance > 0 ? appState.partners.partner1 : appState.partners.partner2} has covered more expenses — consider rebalancing`,
+                    type: 'info'
+                });
+            }
+
+            // Budget warnings
+            if (totalBudget > 0) {
+                const budgetUsage = (totalSpent / totalBudget) * 100;
+                if (budgetUsage > 90) {
+                    insights.push({
+                        text: `You've used ${budgetUsage.toFixed(0)}% of your monthly budget`,
+                        type: 'danger'
+                    });
+                } else if (budgetUsage > 75) {
+                    const daysLeft = new Date(appState.currentMonth.getFullYear(), appState.currentMonth.getMonth() + 1, 0).getDate() - new Date().getDate();
+                    const currentPace = totalSpent / new Date().getDate();
+                    const projectedTotal = currentPace * new Date(appState.currentMonth.getFullYear(), appState.currentMonth.getMonth() + 1, 0).getDate();
+                    if (projectedTotal > totalBudget) {
+                        insights.push({
+                            text: `At current pace, you'll exceed your budget by $${(projectedTotal - totalBudget).toFixed(0)}`,
+                            type: 'warning'
+                        });
+                    }
+                }
+            }
+
+            // Category insights
+            const categoryTotals = {};
+            currentExpenses.forEach(expense => {
+                categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
+            });
+
+            const topCategory = Object.entries(categoryTotals).sort(([,a], [,b]) => b - a)[0];
+            if (topCategory && topCategory[1] > totalSpent * 0.3) {
+                insights.push({
+                    text: `${topCategory[0]} accounts for ${((topCategory[1] / totalSpent) * 100).toFixed(0)}% of your spending`,
+                    type: 'info'
+                });
+            }
+
+            // Subscription check
+            const subscriptionExpenses = currentExpenses.filter(exp => exp.category === 'Subscriptions');
+            if (subscriptionExpenses.length > 5) {
+                insights.push({
+                    text: `You have ${subscriptionExpenses.length} subscription expenses — check for unused services`,
+                    type: 'info'
+                });
+            }
+
+            // Calculate health score
+            let healthScore = 100;
+            if (totalBudget > 0) {
+                const budgetUsage = (totalSpent / totalBudget) * 100;
+                if (budgetUsage > 100) healthScore -= 30;
+                else if (budgetUsage > 90) healthScore -= 20;
+                else if (budgetUsage > 75) healthScore -= 10;
+            }
+            if (Math.abs(balance.rawBalance) > 200) healthScore -= 15;
+            if (insights.filter(i => i.type === 'danger').length > 0) healthScore -= 20;
+
+            healthScore = Math.max(0, healthScore);
+
+            // Update health score display
+            const healthCircle = document.getElementById('healthCircle');
+            const scoreElement = document.getElementById('healthScore');
+            healthCircle.style.setProperty('--score', healthScore);
+            scoreElement.textContent = healthScore;
+
+            const healthClass = healthScore >= 80 ? 'excellent' : healthScore >= 60 ? 'good' : 'poor';
+            healthCircle.className = `health-circle ${healthClass}`;
+
+            // Render insights
+            const container = document.getElementById('aiInsights');
+            if (insights.length === 0) {
+                container.innerHTML = '<div class="insight-item">Everything looks good! Your spending is on track.</div>';
+            } else {
+                container.innerHTML = insights.map(insight => `
+                    <div class="insight-item ${insight.type || 'info'}">
+                        ${insight.text}
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Transactions Management
+        function renderTransactions() {
+            const container = document.getElementById('expensesList');
+            const filteredExpenses = getFilteredExpenses();
+
+            if (filteredExpenses.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💳</div><h3>No transactions found</h3><p>Try adjusting your filters or add some expenses</p></div>';
+                return;
+            }
+
+            container.innerHTML = filteredExpenses
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .map(expense => `
+                    <div class="expense-item">
+                        <div class="expense-details">
+                            <div class="expense-amount">$${expense.amount.toFixed(2)}</div>
+                            <div class="expense-meta">
+                                ${expense.category} • ${new Date(expense.date).toLocaleDateString()} • 
+                                Paid by ${appState.partners[expense.whoPaid]} • 
+                                ${expense.splitType === '50/50' ? '50/50 split' : 
+                                  expense.splitType === 'custom' ? `${expense.customSplit}/${100-expense.customSplit} split` : 
+                                  'Single person'}
+                                ${expense.notes ? ` • ${expense.notes}` : ''}
+                                ${expense.isRecurring ? ' • 🔄 Recurring' : ''}
+                            </div>
+                        </div>
+                        <div class="expense-actions">
+                            <button class="btn btn-secondary btn-small" onclick="editExpense(${expense.id})">✏️</button>
+                            <button class="btn btn-danger btn-small" onclick="deleteExpense(${expense.id})">🗑️</button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function getFilteredExpenses() {
+            const searchTerm = document.getElementById('searchFilter').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const personFilter = document.getElementById('personFilter').value;
+            const monthFilter = document.getElementById('monthFilter').value;
+
+            return appState.expenses.filter(expense => {
+                if (searchTerm && !expense.notes.toLowerCase().includes(searchTerm) && 
+                    !expense.category.toLowerCase().includes(searchTerm)) {
+                    return false;
+                }
+                if (categoryFilter && expense.category !== categoryFilter) return false;
+                if (personFilter && expense.whoPaid !== personFilter) return false;
+                if (monthFilter) {
+                    const expenseMonth = new Date(expense.date).toISOString().substring(0, 7);
+                    if (expenseMonth !== monthFilter) return false;
+                }
+                return true;
+            });
+        }
+
+        function filterTransactions() {
+            renderTransactions();
+        }
+
+        function editExpense(id) {
+            const expense = appState.expenses.find(e => e.id === id);
+            if (!expense) return;
+
+            // Fill form with expense data
+            document.getElementById('amount').value = expense.amount;
+            document.getElementById('category').value = expense.category;
+            document.getElementById('whoPaid').value = expense.whoPaid;
+            document.getElementById('splitType').value = expense.splitType;
+            document.getElementById('expenseDate').value = expense.date;
+            document.getElementById('notes').value = expense.notes || '';
+            document.getElementById('isRecurring').checked = expense.isRecurring || false;
+            
+            if (expense.customSplit) {
+                document.getElementById('customSplit').value = expense.customSplit;
+                document.getElementById('customSplitGroup').style.display = 'block';
+            }
+
+            // Remove old expense and switch to add tab
+            deleteExpense(id);
+            switchTab('add-expense');
+        }
+
+        // Budget Management
+        function saveBudget() {
+            const totalBudget = parseFloat(document.getElementById('totalBudget').value);
+            if (!isNaN(totalBudget)) {
+                appState.budgets.total = totalBudget;
+                saveData();
+                updateDisplay();
+                renderBudget();
+            }
+        }
+
+        function renderBudget() {
+            // Set total budget input
+            document.getElementById('totalBudget').value = appState.budgets.total || '';
+
+            // Render category budgets
+            const container = document.getElementById('budgetCategories');
+            const currentExpenses = getCurrentMonthExpenses();
+            const categorySpending = {};
+
+            currentExpenses.forEach(expense => {
+                categorySpending[expense.category] = (categorySpending[expense.category] || 0) + expense.amount;
+            });
+
+            const budgetItems = appState.categories.map(category => {
+                const spent = categorySpending[category] || 0;
+                const budget = appState.budgets[category] || 0;
+                const percentage = budget > 0 ? (spent / budget) * 100 : 0;
+                const isOverBudget = spent > budget && budget > 0;
+
+                return `
+                    <div class="budget-item">
+                        <div class="budget-info">
+                            <div class="budget-category">${category}</div>
+                            <div class="budget-spent">$${spent.toFixed(2)} spent</div>
+                            ${budget > 0 ? `
+                                <div class="progress-bar">
+                                    <div class="progress-fill ${isOverBudget ? 'danger' : percentage > 75 ? 'warning' : ''}" 
+                                         style="width: ${Math.min(percentage, 100)}%"></div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <input type="number" class="form-input" style="width: 120px;" 
+                               placeholder="Budget" value="${budget || ''}" 
+                               onchange="setCategoryBudget('${category}', this.value)">
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = budgetItems;
+        }
+
+        function setCategoryBudget(category, value) {
+            const budget = parseFloat(value) || 0;
+            if (budget >= 0) {
+                appState.budgets[category] = budget;
+                saveData();
+                renderBudget();
+                updateDisplay();
+            }
+        }
+
+        // Settlement Management
+        function renderSettlement() {
+            const balance = calculatePartnerBalance();
+            const amount = document.getElementById('settlementAmount');
+            const label = document.getElementById('settlementLabel');
+            const button = document.getElementById('settleButton');
+
+            amount.textContent = balance.amount;
+            amount.className = `settlement-amount ${balance.rawBalance > 0 ? 'positive' : balance.rawBalance < 0 ? 'negative' : ''}`;
+            label.textContent = balance.label;
+
+            if (Math.abs(balance.rawBalance) < 0.01) {
+                button.style.display = 'none';
+            } else {
+                button.style.display = 'inline-flex';
+            }
+
+            renderPaymentBreakdown();
+        }
+
+        function renderPaymentBreakdown() {
+            const expenses = getCurrentMonthExpenses();
+            const partner1Paid = expenses.filter(e => e.whoPaid === 'partner1').reduce((sum, e) => sum + e.amount, 0);
+            const partner2Paid = expenses.filter(e => e.whoPaid === 'partner2').reduce((sum, e) => sum + e.amount, 0);
+            const total = partner1Paid + partner2Paid;
+
+            const container = document.getElementById('paymentBreakdown');
+            container.innerHTML = `
+                <div class="budget-item">
+                    <div class="budget-info">
+                        <div class="budget-category">${appState.partners.partner1} paid</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${total > 0 ? (partner1Paid / total * 100) : 0}%"></div>
+                        </div>
+                    </div>
+                    <div class="budget-amount">$${partner1Paid.toFixed(2)}</div>
+                </div>
+                <div class="budget-item">
+                    <div class="budget-info">
+                        <div class="budget-category">${appState.partners.partner2} paid</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${total > 0 ? (partner2Paid / total * 100) : 0}%"></div>
+                        </div>
+                    </div>
+                    <div class="budget-amount">$${partner2Paid.toFixed(2)}</div>
+                </div>
+            `;
+        }
+
+        function settleUp() {
+            if (confirm('Mark all balances as settled? This will add a settlement transaction.')) {
+                const balance = calculatePartnerBalance();
+                if (Math.abs(balance.rawBalance) > 0.01) {
+                    const settlementExpense = {
+                        id: Date.now(),
+                        amount: Math.abs(balance.rawBalance),
+                        category: 'Settlement',
+                        whoPaid: balance.rawBalance < 0 ? 'partner1' : 'partner2',
+                        splitType: 'single',
+                        date: new Date().toISOString().split('T')[0],
+                        notes: 'Settlement payment',
+                        isRecurring: false,
+                        timestamp: new Date()
+                    };
+                    
+                    addExpense(settlementExpense);
+                    updateDisplay();
+                    renderSettlement();
+                }
+            }
+        }
+
+        // Charts
+        function renderCharts() {
+            renderCategoryChart();
+            renderPartnerChart();
+            renderMonthlyChart();
+            renderDailyChart();
+        }
+
+        function renderCategoryChart() {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            const expenses = getCurrentMonthExpenses();
+            const categoryTotals = {};
+
+            expenses.forEach(expense => {
+                categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
+            });
+
+            const data = Object.entries(categoryTotals).map(([category, amount]) => ({
+                label: category,
+                amount: amount
+            })).sort((a, b) => b.amount - a.amount);
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.map(d => d.label),
+                    datasets: [{
+                        data: data.map(d => d.amount),
+                        backgroundColor: [
+                            '#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#ef4444',
+                            '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#84cc16'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#ffffff' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderPartnerChart() {
+            const ctx = document.getElementById('partnerChart').getContext('2d');
+            const expenses = getCurrentMonthExpenses();
+            
+            const partner1Total = expenses.filter(e => e.whoPaid === 'partner1').reduce((sum, e) => sum + e.amount, 0);
+            const partner2Total = expenses.filter(e => e.whoPaid === 'partner2').reduce((sum, e) => sum + e.amount, 0);
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: [appState.partners.partner1, appState.partners.partner2],
+                    datasets: [{
+                        data: [partner1Total, partner2Total],
+                        backgroundColor: ['#6366f1', '#06b6d4']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#ffffff' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderMonthlyChart() {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            const months = [];
+            const totals = [];
+
+            for (let i = 5; i >= 0; i--) {
+                const month = new Date();
+                month.setMonth(month.getMonth() - i);
+                const monthExpenses = appState.expenses.filter(expense => {
+                    const expenseDate = new Date(expense.date);
+                    return expenseDate.getMonth() === month.getMonth() && 
+                           expenseDate.getFullYear() === month.getFullYear();
+                });
+                
+                months.push(month.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }));
+                totals.push(monthExpenses.reduce((sum, e) => sum + e.amount, 0));
+            }
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Monthly Spending',
+                        data: totals,
+                        backgroundColor: '#6366f1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#ffffff' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { color: '#ffffff' },
+                            grid: { color: '#374151' }
+                        },
+                        x: {
+                            ticks: { color: '#ffffff' },
+                            grid: { color: '#374151' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderDailyChart() {
+            const ctx = document.getElementById('dailyChart').getContext('2d');
+            const expenses = getCurrentMonthExpenses();
+            
+            const daysInMonth = new Date(appState.currentMonth.getFullYear(), appState.currentMonth.getMonth() + 1, 0).getDate();
+            const dailyTotals = new Array(daysInMonth).fill(0);
+            const cumulativeSpending = [];
+            
+            expenses.forEach(expense => {
+                const day = new Date(expense.date).getDate();
+                dailyTotals[day - 1] += expense.amount;
+            });
+
+            let cumulative = 0;
+            for (let i = 0; i < daysInMonth; i++) {
+                cumulative += dailyTotals[i];
+                cumulativeSpending.push(cumulative);
+            }
+
+            const totalBudget = appState.budgets.total || 0;
+            const budgetLine = new Array(daysInMonth).fill().map((_, i) => (totalBudget / daysInMonth) * (i + 1));
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: daysInMonth}, (_, i) => i + 1),
+                    datasets: [
+                        {
+                            label: 'Cumulative Spending',
+                            data: cumulativeSpending,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            fill: true
+                        },
+                        {
+                            label: 'Budget Pace',
+                            data: budgetLine,
+                            borderColor: '#10b981',
+                            borderDash: [5, 5],
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#ffffff' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { color: '#ffffff' },
+                            grid: { color: '#374151' }
+                        },
+                        x: {
+                            ticks: { color: '#ffffff' },
+                            grid: { color: '#374151' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Settings Management
+        function savePartnerNames() {
+            const partner1 = document.getElementById('partner1Name').value.trim();
+            const partner2 = document.getElementById('partner2Name').value.trim();
+            
+            if (partner1) appState.partners.partner1 = partner1;
+            if (partner2) appState.partners.partner2 = partner2;
+            
+            saveData();
+            updateDisplay();
+            
+            // Update dropdowns
+            const selects = document.querySelectorAll('#whoPaid, #personFilter');
+            selects.forEach(select => {
+                const options = select.querySelectorAll('option');
+                if (options[0]) options[0].textContent = partner1 || 'Partner 1';
+                if (options[1]) options[1].textContent = partner2 || 'Partner 2';
+            });
+        }
+
+        function exportData() {
+            const data = {
+                expenses: appState.expenses,
+                budgets: appState.budgets,
+                partners: appState.partners,
+                categories: appState.categories,
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `finsync-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData() {
+            document.getElementById('importFile').click();
+        }
+
+        function handleImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (confirm('This will replace all current data. Continue?')) {
+                        appState.expenses = data.expenses || [];
+                        appState.budgets = data.budgets || {};
+                        appState.partners = data.partners || appState.partners;
+                        appState.categories = data.categories || appState.categories;
+                        
+                        saveData();
+                        initializeApp();
+                        updateDisplay();
+                        
+                        alert('Data imported successfully!');
+                    }
+                } catch (error) {
+                    alert('Error importing data. Please check the file format.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            if (confirm('This will delete ALL data permanently. Are you sure?')) {
+                if (confirm('Really sure? This cannot be undone!')) {
+                    if (currentUser) {
+                        localStorage.removeItem(`finSyncData_${currentUser}`);
+                        localStorage.removeItem(`finSyncOnboarded_${currentUser}`);
+                    }
+                    appState.expenses = [];
+                    appState.budgets = {};
+                    location.reload();
+                }
+            }
+        }
+
+        function addCustomCategory() {
+            const input = document.getElementById('newCategory');
+            const category = input.value.trim();
+            
+            if (category && !appState.categories.includes(category)) {
+                appState.categories.push(category);
+                saveData();
+                populateSelectors();
+                renderCustomCategories();
+                input.value = '';
+            }
+        }
+
+        function removeCustomCategory(category) {
+            if (confirm(`Remove category "${category}"? Existing expenses will keep this category.`)) {
+                appState.categories = appState.categories.filter(c => c !== category);
+                saveData();
+                populateSelectors();
+                renderCustomCategories();
+            }
+        }
+
+        function renderCustomCategories() {
+            const defaultCategories = [
+                'Food/Dining', 'Groceries', 'Rent/Housing', 'Utilities', 
+                'Transport', 'Entertainment', 'Subscriptions', 'Health', 
+                'Shopping', 'Travel', 'Gifts', 'Other'
+            ];
+            
+            const customCategories = appState.categories.filter(c => !defaultCategories.includes(c));
+            const container = document.getElementById('customCategoriesList');
+            
+            if (customCategories.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-secondary);">No custom categories yet</p>';
+                return;
+            }
+            
+            container.innerHTML = customCategories.map(category => `
+                <div class="budget-item">
+                    <div class="budget-info">
+                        <div class="budget-category">${category}</div>
+                    </div>
+                    <button class="btn btn-danger btn-small" onclick="removeCustomCategory('${category}')">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        // Recurring Expenses
+        function renderRecurringExpenses() {
+            const now = new Date();
+            const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            
+            const recurringExpenses = appState.expenses.filter(e => e.isRecurring);
+            const monthlyRecurring = recurringExpenses.filter(e => e.date.substring(0, 7) !== currentMonth);
+            
+            monthlyRecurring.forEach(expense => {
+                const newExpense = {
+                    ...expense,
+                    id: Date.now() + Math.random(),
+                    date: `${currentMonth}-01`,
+                    notes: `${expense.notes} (Auto-generated)`,
+                    timestamp: new Date()
+                };
+                
+                // Check if we already have this recurring expense for this month
+                const exists = appState.expenses.some(e => 
+                    e.category === expense.category &&
+                    e.amount === expense.amount &&
+                    e.date.substring(0, 7) === currentMonth &&
+                    e.notes.includes('Auto-generated')
+                );
+                
+                if (!exists) {
+                    appState.expenses.push(newExpense);
+                }
+            });
+            
+            if (monthlyRecurring.length > 0) {
+                saveData();
+            }
+        }
+
+        // Utility Functions
+        function populateSelectors() {
+            // Category selectors
+            const categorySelects = document.querySelectorAll('#category, #categoryFilter');
+            categorySelects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = select.id === 'categoryFilter' ? '<option value="">All Categories</option>' : '<option value="">Select category</option>';
+                
+                appState.categories.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category;
+                    option.textContent = category;
+                    select.appendChild(option);
+                });
+                
+                if (currentValue) select.value = currentValue;
+            });
+
+            // Month filter
+            const monthFilter = document.getElementById('monthFilter');
+            const months = [...new Set(appState.expenses.map(e => e.date.substring(0, 7)))].sort().reverse();
+            monthFilter.innerHTML = '<option value="">All Months</option>' + 
+                months.map(month => `<option value="${month}">${new Date(month + '-01').toLocaleDateString('en-US', {month: 'long', year: 'numeric'})}</option>`).join('');
+
+            // Update partner names in selectors
+            document.querySelectorAll('#whoPaid option[value="partner1"]').forEach(option => {
+                option.textContent = appState.partners.partner1;
+            });
+            document.querySelectorAll('#whoPaid option[value="partner2"]').forEach(option => {
+                option.textContent = appState.partners.partner2;
+            });
+        }
+
+        // Initialize charts after page load
+        setTimeout(renderCharts, 100);
+    </script>
+</body>
+</html>
